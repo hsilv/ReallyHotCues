@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReallyHotCues</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="glow g1" aria-hidden="true"></div>
+<div class="glow g2" aria-hidden="true"></div>
+<div class="glow g3" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="bar glass">
+    <div class="row">
+      <h1>ReallyHotCues</h1>
+      <span id="folder-label" class="faint"></span>
+    </div>
+    <div class="actions">
+      <span id="device" class="chip" title="Where analysis runs">Detecting device…</span>
+      <button id="btn-prefs" type="button">Preferences &amp; credits</button>
+    </div>
+  </header>
+
+  <!-- Start -->
+  <main id="view-start" class="start glass">
+    <h2>Hot Cues at every section of your tracks</h2>
+    <p class="muted">Pick a folder. Every track in it (subfolders too) gets cues at its intro, verses,
+      choruses, drops, breakdowns and outro, on real downbeats. Nothing is delivered until you approve it.</p>
+    <div class="actions" style="justify-content:center">
+      <button id="choose-folder" class="primary" type="button">Choose folder</button>
+    </div>
+    <p id="start-error" class="notice danger hidden" role="alert"></p>
+  </main>
+
+  <!-- Review -->
+  <main id="view-review" class="review hidden">
+    <section class="panel glass" aria-label="Tracks">
+      <div class="row" style="justify-content:space-between">
+        <h2>Tracks</h2>
+        <span id="progress-text" class="faint" aria-live="polite"></span>
+      </div>
+      <div class="progress" aria-label="Batch progress"><div id="progress-bar"></div></div>
+      <ul id="track-list" class="list" role="listbox" aria-label="Tracks"></ul>
+    </section>
+
+    <section id="detail" class="panel glass detail" aria-label="Track detail">
+      <p class="muted" id="detail-empty">Select a track to see its cues.</p>
+      <div id="detail-body" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <h2 id="d-title"></h2>
+          <div id="d-path" class="faint"></div>
+          <div class="row" style="margin-top:8px">
+            <span id="d-status" class="chip"></span>
+            <span id="d-corrected" class="chip hidden">Corrected</span>
+            <span id="d-meta" class="chip"></span>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="btn-approve" class="primary" type="button">Approve</button>
+          <button id="btn-reject" class="danger" type="button">Reject</button>
+          <button id="btn-reanalyze" type="button">Reanalyze</button>
+        </div>
+        <section id="player" class="player" aria-label="Player">
+          <div class="actions">
+            <button id="btn-play" type="button" aria-label="Play">▶ Play</button>
+            <span id="p-time" class="faint"></span>
+          </div>
+          <div id="wave" class="wave" tabindex="0" role="slider" aria-label="Playback position. Space plays or pauses, arrows move one bar.">
+            <div id="markers" class="markers"></div>
+            <canvas id="wave-canvas" aria-hidden="true"></canvas>
+            <span id="wave-hover" class="wave-hover hidden" aria-hidden="true"></span>
+          </div>
+          <div class="actions">
+            <button id="btn-zoom-out" type="button" aria-label="Zoom out">−</button>
+            <span id="zoom-text" class="faint"></span>
+            <button id="btn-zoom-in" type="button" aria-label="Zoom in">+</button>
+            <button id="btn-bar-back" type="button" title="Move bar 1 one beat earlier">◀ Bar 1</button>
+            <button id="btn-bar-fwd" type="button" title="Move bar 1 one beat later">Bar 1 ▶</button>
+            <button id="btn-undo" type="button">Undo</button>
+            <button id="btn-reset" type="button">Reset cues</button>
+          </div>
+          <div id="detail" class="wave detail-wave" tabindex="0" role="application"
+               aria-label="Cue editor. Click a cue to select it, drag to move it, double-click to add one. With a cue selected: arrows move it one beat, Shift+arrows one bar, H Hot, M Memory, L label, Delete removes. Ctrl+Z undoes.">
+            <div id="detail-markers" class="markers"></div>
+            <canvas id="detail-canvas" aria-hidden="true"></canvas>
+          </div>
+        </section>
+        <p id="n-variable" class="notice warn hidden">Variable tempo detected. Cues sit on the real downbeats, not on a fixed grid. Check them by ear.</p>
+        <p id="n-nobeat" class="notice warn hidden">No reliable beat. Only one cue is placed, at the first audible sound.</p>
+        <p id="n-offphrase" class="notice warn hidden">A section start was moved more than one bar to reach a phrase start. Check it by ear.</p>
+        <p id="n-partial" class="notice warn hidden">Partially filled: not every section found a free slot.</p>
+
+        <div id="existing" class="notice warn hidden" aria-label="Existing cues">
+          <p id="existing-text" style="margin:0 0 8px"></p>
+          <div class="actions">
+            <label for="choice">What should happen to them?</label>
+            <select id="choice">
+              <option value="skip">Skip: leave this track untouched</option>
+              <option value="fill">Fill: keep them, add cues in free slots</option>
+              <option value="redo">Redo: replace them with new cues</option>
+            </select>
+          </div>
+          <div id="replaced" class="hidden" style="margin-top:8px">
+            <strong>Will replace:</strong> <span id="replaced-list"></span>
+          </div>
+        </div>
+
+        <table class="cues">
+          <caption id="limits" class="faint"></caption>
+          <thead><tr><th scope="col">Slot</th><th scope="col">Cue</th><th scope="col">Time</th><th scope="col">Bar</th><th scope="col">Hot</th><th scope="col">Memory</th><th scope="col"><span class="hidden">Play</span></th></tr></thead>
+          <tbody id="cue-rows"></tbody>
+        </table>
+        <p id="no-cues" class="muted hidden">No new cues for this track.</p>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Report -->
+  <main id="view-report" class="report hidden">
+    <div class="stats" id="stats"></div>
+    <div class="review" style="grid-template-columns:1fr 1fr">
+      <section class="panel glass">
+        <h2>Needs your attention</h2>
+        <ul id="issues" class="list issues"></ul>
+      </section>
+      <section class="panel glass">
+        <h2>Import into your DJ software</h2>
+        <p class="muted" style="margin:0">Serato DJ reads the cues from the files. Import the files below in the other programs.</p>
+        <ul id="outputs" class="list outputs"></ul>
+        <table class="cues">
+          <tbody>
+            <tr><th scope="row">Serato DJ</th><td>Nothing to import: add the folder; cues are in the files.</td></tr>
+            <tr><th scope="row">Rekordbox</th><td>Load rekordbox.xml in the rekordbox xml pane, select tracks, Import to Collection.</td></tr>
+            <tr><th scope="row">Traktor</th><td>File, Import Another Collection, ReallyHotCues.nml.</td></tr>
+            <tr><th scope="row">Engine DJ</th><td>Import from your Serato library or from rekordbox.xml.</td></tr>
+            <tr><th scope="row">VirtualDJ</th><td>Import cues from rekordbox.xml.</td></tr>
+            <tr><th scope="row">djay Pro</th><td>Open rekordbox.xml as a library.</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <footer id="footer" class="bar glass hidden">
+    <div class="actions">
+      <button id="btn-approve-all" type="button">Approve all</button>
+      <button id="btn-reanalyze-folder" type="button">Reanalyze folder</button>
+      <button id="btn-reanalyze-variable" type="button">Reanalyze variable tempo</button>
+      <button id="btn-new-folder" type="button">Another folder</button>
+    </div>
+    <div class="actions">
+      <span class="faint">Import files go to</span>
+      <span id="out-folder" class="chip"></span>
+      <button id="btn-out-folder" type="button">Change</button>
+      <button id="btn-deliver" class="primary" type="button">Deliver approved</button>
+      <button id="btn-back" class="hidden" type="button">Back to review</button>
+    </div>
+  </footer>
+</div>
+<dialog id="prefs" class="prefs glass" aria-labelledby="prefs-title">
+  <div class="row" style="justify-content:space-between">
+    <h2 id="prefs-title">Preferences &amp; credits</h2>
+    <button id="btn-prefs-close" type="button">Close</button>
+  </div>
+  <fieldset class="models">
+    <legend>Section model</legend>
+    <p class="faint" style="margin:0">Finds the intro, verses, choruses, drops… New analyses use it; tracks already analyzed keep their cues until you reanalyze them.</p>
+    <div id="model-list" class="list"></div>
+  </fieldset>
+  <div id="download" class="notice hidden" aria-live="polite">
+    <p id="download-text" style="margin:0 0 8px"></p>
+    <progress id="download-bar" max="1" value="0"></progress>
+    <div class="actions" style="margin-top:8px">
+      <button id="btn-download-cancel" type="button">Cancel download</button>
+      <button id="btn-download-retry" type="button" class="hidden">Retry</button>
+    </div>
+  </div>
+  <section aria-labelledby="learning-title" class="list">
+    <h3 id="learning-title">Learning</h3>
+    <p id="learning-text" class="faint" style="margin:0"></p>
+    <ul id="learning-rules" class="list credits"></ul>
+    <div class="actions"><button id="btn-reset-learning" type="button">Reset learning</button></div>
+  </section>
+  <section aria-labelledby="credits-title">
+    <h3 id="credits-title">Credits</h3>
+    <p class="faint" style="margin:4px 0 8px">ReallyHotCues is non-commercial. It uses these models:</p>
+    <ul id="credits" class="list credits"></ul>
+  </section>
+</dialog>
+<dialog id="label-dialog" class="prefs glass" aria-labelledby="label-title">
+  <form method="dialog" class="actions">
+    <h2 id="label-title">Label</h2>
+    <select id="label-select" aria-labelledby="label-title"></select>
+    <button value="ok" class="primary">OK</button>
+    <button value="cancel">Cancel</button>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

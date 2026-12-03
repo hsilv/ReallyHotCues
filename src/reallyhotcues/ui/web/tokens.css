@@ -1,0 +1,55 @@
+/* Every color, blur, radius and spacing of the UI (Constitution IX). */
+:root {
+  /* Dark monochrome (FR-019): black, white and grays only. Hot Cue colors come from the bridge,
+     never from here, so they stay the only color in the app (FR-020). */
+  --bg: #0A0A0A;
+  --glow-1: #3A3A3A;
+  --glow-2: #2B2B2B;
+  --glow-3: #474747;
+
+  --glass: rgba(255, 255, 255, 0.07);
+  --glass-strong: rgba(255, 255, 255, 0.11);
+  --glass-soft: rgba(255, 255, 255, 0.04);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --blur: 24px;
+
+  /* text on glass over --bg: all ≥ 4.5:1 (WCAG AA), checked by tests/unit/test_palette.py */
+  --text: #F2F2F2;
+  --text-muted: #BDBDBD;
+  --text-faint: #A3A3A3;
+  --link: #F2F2F2;
+  --focus: #FFFFFF;
+
+  /* status reads by glyph and text, not by hue (FR-021); shades only separate the surfaces */
+  --ok: #F2F2F2;
+  --ok-bg: rgba(255, 255, 255, 0.20);
+  --warn: #F2F2F2;
+  --warn-bg: rgba(255, 255, 255, 0.10);
+  --danger: #F2F2F2;
+  --danger-bg: rgba(255, 255, 255, 0.06);
+  --accent: #F2F2F2;
+  --accent-text: #0A0A0A;
+
+  /* waveform (FR-011, FR-014) */
+  --wave-played: #F2F2F2;
+  --wave-unplayed: #5C5C5C;
+  --wave-window: rgba(255, 255, 255, 0.11);
+  /* beat grid (feature 003 research T8): every line ≥ 3:1 on --bg, checked by test_palette.py */
+  --grid-phrase: #D9D9D9;
+  --grid-bar: #949494;
+  --grid-beat: #666666;
+
+  --radius-s: 10px;
+  --radius-m: 14px;
+  --radius-l: 20px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+
+  --font: Inter, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Space Grotesk", var(--font);
+  --tap: 44px;
+}
